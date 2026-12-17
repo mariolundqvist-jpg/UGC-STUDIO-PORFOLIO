@@ -7,6 +7,7 @@ import {
   ArrowDown,
   ArrowUp,
   Check,
+  Copy,
   ExternalLink,
   Globe,
   Mail,
@@ -322,7 +323,12 @@ function ProfileTab({
             />
           </Field>
         </div>
-        <Field className="mt-4" label={t('profile.headline')} error={errors.headline}>
+        <Field
+          className="mt-4"
+          label={t('profile.headline')}
+          error={errors.headline}
+          labelAction={<SuggestButton profileId={p.id} field="headline" onSuggest={setHeadline} />}
+        >
           <Input
             value={headline}
             onChange={(e) => setHeadline(e.target.value)}
@@ -335,6 +341,7 @@ function ProfileTab({
           label={t('profile.intro')}
           error={errors.intro}
           hint={`${intro.length}/600`}
+          labelAction={<SuggestButton profileId={p.id} field="intro" onSuggest={setIntro} />}
         >
           <Textarea
             value={intro}
@@ -349,6 +356,7 @@ function ProfileTab({
           label={t('profile.bio')}
           error={errors.bio}
           hint={`${bio.length}/5000`}
+          labelAction={<SuggestButton profileId={p.id} field="bio" onSuggest={setBio} />}
         >
           <Textarea
             value={bio}
@@ -1079,16 +1087,30 @@ function ServicesTab({
                   <Input value={item.title} onChange={(e) => update(i, { title: e.target.value })} />
                 </Field>
                 <Field label={t('offering.price')}>
-                  <Input
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    value={item.price ?? ''}
-                    placeholder={t('offering.pricePh')}
-                    onChange={(e) =>
-                      update(i, { price: e.target.value === '' ? null : Number(e.target.value) })
-                    }
-                  />
+                  <div className="flex gap-2">
+                    <Input
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      value={item.price ?? ''}
+                      placeholder={t('offering.pricePh')}
+                      className="flex-1"
+                      onChange={(e) =>
+                        update(i, { price: e.target.value === '' ? null : Number(e.target.value) })
+                      }
+                    />
+                    <Select
+                      value={item.currency}
+                      onChange={(e) => update(i, { currency: e.target.value })}
+                      className="w-[92px]"
+                      aria-label={t('offering.currency')}
+                    >
+                      <option value="USD">USD</option>
+                      <option value="EUR">EUR</option>
+                      <option value="SEK">SEK</option>
+                      <option value="GBP">GBP</option>
+                    </Select>
+                  </div>
                 </Field>
                 <Field className="sm:col-span-2" label={t('offering.desc')}>
                   <Input value={item.description} onChange={(e) => update(i, { description: e.target.value })} />
@@ -1280,8 +1302,30 @@ function SettingsTab({
   onDelete: () => void;
 }) {
   const t = useT();
+  const router = useRouter();
+  const toast = useToast();
   const [slug, setSlug] = useState(p.slug);
   const [showAiSection, setShowAiSection] = useState(p.showAiSection);
+  const [duplicateBusy, setDuplicateBusy] = useState(false);
+
+  async function duplicatePortfolio() {
+    setDuplicateBusy(true);
+    try {
+      const res = await fetch(`/api/profiles/${p.id}/duplicate`, { method: 'POST' });
+      const data = await res.json();
+      if (res.ok && data.profile) {
+        toast(t('settings.duplicated'));
+        router.push(`/dashboard/editor?id=${data.profile.id}`);
+        router.refresh();
+      } else {
+        toast(firstApiError(data, t('error.generic')), 'error');
+      }
+    } catch {
+      toast(t('error.generic'), 'error');
+    } finally {
+      setDuplicateBusy(false);
+    }
+  }
 
   return (
     <div className="space-y-5">
@@ -1334,6 +1378,20 @@ function SettingsTab({
         </div>
       </SectionCard>
 
+      <div className="rounded-2xl border border-line bg-white p-6">
+        <h3 className="font-bold text-navy-900">{t('settings.duplicate')}</h3>
+        <p className="mt-1 text-sm text-slate-500">{t('settings.duplicateHint')}</p>
+        <button
+          type="button"
+          className="btn-secondary mt-4"
+          disabled={duplicateBusy}
+          onClick={duplicatePortfolio}
+        >
+          <Copy className="h-4 w-4" />
+          {duplicateBusy ? t('actions.loading') : t('settings.duplicate')}
+        </button>
+      </div>
+
       <div className="rounded-2xl border border-red-200 bg-white p-6">
         <h3 className="font-bold text-red-600">{t('settings.danger')}</h3>
         <p className="mt-1 text-sm text-slate-500">{t('settings.dangerDesc')}</p>
@@ -1364,5 +1422,67 @@ function SectionCard({
       {subtitle && <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p>}
       <div className="mt-4">{children}</div>
     </section>
+  );
+}
+
+/**
+ * Suggests AI copy for a field. Cycle by clicking again — each click returns
+ * the next option. Reports the active mode (engine vs LLM) honestly.
+ */
+function SuggestButton({
+  profileId,
+  field,
+  onSuggest,
+}: {
+  profileId: string;
+  field: 'headline' | 'intro' | 'bio';
+  onSuggest: (value: string) => void;
+}) {
+  const t = useT();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const [variant, setVariant] = useState(0);
+  const [mode, setMode] = useState<'engine' | 'llm' | null>(null);
+
+  async function run() {
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/profiles/${profileId}/suggest`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ field, variant }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast(firstApiError(data, t('error.generic')), 'error');
+        return;
+      }
+      onSuggest(data.suggestion);
+      setMode(data.mode);
+      setVariant((v) => v + 1);
+    } catch {
+      toast(t('error.generic'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <span className="flex items-center gap-1.5">
+      <button
+        type="button"
+        className="btn-ghost !px-2 !py-1 !text-[11px]"
+        onClick={run}
+        disabled={busy}
+      >
+        <Sparkles className="h-3 w-3" />
+        {busy ? t('profile.suggesting') : t('profile.suggest')}
+      </button>
+      {mode && (
+        <span className="text-[10px] font-semibold text-slate-400">
+          {mode === 'llm' ? t('arrange.aiMode') : t('arrange.engineMode')}
+        </span>
+      )}
+    </span>
   );
 }

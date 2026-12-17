@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Building2, LayoutDashboard, LogOut, MonitorPlay, Settings, Sparkles, Upload } from 'lucide-react';
+import { BarChart3, Building2, LayoutDashboard, LogOut, MonitorPlay, Settings, Sparkles, Upload } from 'lucide-react';
 import { useT } from '@/lib/i18n-client';
 import { LanguageSwitcher } from '@/components/site/LanguageSwitcher';
 import { cn } from '@/lib/utils';
@@ -25,6 +25,7 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
     { href: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
     { href: '/dashboard/editor', label: t('actions.edit'), icon: Sparkles },
     { href: '/dashboard/preview', label: t('actions.preview'), icon: MonitorPlay },
+    { href: '/dashboard/insights', label: t('nav.insights'), icon: BarChart3 },
     { href: '/dashboard/publish', label: t('actions.publish'), icon: Upload },
     ...(user.role === 'agency'
       ? [{ href: '/dashboard/agency', label: t('nav.agency'), icon: Building2 }]

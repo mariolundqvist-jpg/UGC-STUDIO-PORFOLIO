@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 
 interface FieldProps {
   label?: string;
+  labelAction?: React.ReactNode;
   hint?: string;
   error?: string;
   required?: boolean;
@@ -11,14 +12,17 @@ interface FieldProps {
   className?: string;
 }
 
-export function Field({ label, hint, error, required, children, className }: FieldProps) {
+export function Field({ label, labelAction, hint, error, required, children, className }: FieldProps) {
   return (
     <div className={className}>
       {label && (
-        <label className="label">
-          {label}
-          {required && <span className="ml-0.5 text-brand-600">*</span>}
-        </label>
+        <div className="mb-1.5 flex items-center justify-between gap-2">
+          <label className="label !mb-0">
+            {label}
+            {required && <span className="ml-0.5 text-brand-600">*</span>}
+          </label>
+          {labelAction}
+        </div>
       )}
       {children}
       {hint && !error && <p className="hint">{hint}</p>}

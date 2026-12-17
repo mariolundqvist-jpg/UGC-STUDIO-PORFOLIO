@@ -366,7 +366,148 @@ export function deleteProfile(id: string): void {
 }
 
 export function incrementView(id: string): void {
-  getDb().prepare('UPDATE profiles SET view_count = view_count + 1 WHERE id = ?').run(id);
+  const db = getDb();
+  const day = new Date().toISOString().slice(0, 10);
+  db.transaction(() => {
+    db.prepare('UPDATE profiles SET view_count = view_count + 1 WHERE id = ?').run(id);
+    db.prepare(
+      `INSERT INTO profile_views (profile_id, day, views) VALUES (?, ?, 1)
+       ON CONFLICT(profile_id, day) DO UPDATE SET views = views + 1`,
+    ).run(id, day);
+  })();
+}
+
+export interface DailyView {
+  day: string;
+  views: number;
+}
+
+/** Daily view counts for the last `days` days (zero-filled). */
+export function viewHistory(profileId: string, days = 30): DailyView[] {
+  const rows = getDb()
+    .prepare(
+      `SELECT day, views FROM profile_views
+       WHERE profile_id = ? AND day >= date('now', ?)
+       ORDER BY day ASC`,
+    )
+    .all(profileId, `-${days - 1} days`) as DailyView[];
+
+  const map = new Map(rows.map((r) => [r.day, r.views]));
+  const out: DailyView[] = [];
+  const now = new Date();
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(now.getTime() - i * 86400_000);
+    const key = d.toISOString().slice(0, 10);
+    out.push({ day: key, views: map.get(key) ?? 0 });
+  }
+  return out;
+}
+
+/**
+ * Creates an unpublished copy of a portfolio (profile fields, media with
+ * duplicated upload files, offerings). Never copies payment/publish state.
+ */
+export function duplicateProfile(sourceId: string): Profile | null {
+  const source = getProfileById(sourceId);
+  if (!source) return null;
+  const db = getDb();
+  const newIdStr = newId('prf');
+  const slug = uniqueProfileSlug(`${source.slug}-copy`);
+
+  db.transaction(() => {
+    db.prepare(
+      `INSERT INTO profiles (id, slug, owner_user_id, agency_user_id, display_name, headline, location,
+         intro, bio, photo, languages, niches, socials, contact_email, contact_mode, status,
+         show_ai_section, featured_on_roster, view_count, created_at, updated_at, published_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, 0, 0, ?, ?, NULL)`,
+    ).run(
+      newIdStr,
+      slug,
+      source.ownerUserId,
+      source.agencyUserId,
+      source.displayName,
+      source.headline,
+      source.location,
+      source.intro,
+      source.bio,
+      source.photo,
+      JSON.stringify(source.languages),
+      JSON.stringify(source.niches),
+      JSON.stringify(source.socials),
+      source.contactEmail,
+      source.contactMode,
+      source.showAiSection ? 1 : 0,
+      new Date().toISOString(),
+      new Date().toISOString(),
+    );
+
+    if (source.ownerUserId) {
+      db.prepare(
+        `INSERT INTO profile_members (profile_id, user_id, role) VALUES (?, ?, 'owner')
+         ON CONFLICT(profile_id, user_id) DO NOTHING`,
+      ).run(newIdStr, source.ownerUserId);
+    }
+
+    // media — duplicate upload files so deletes don't collide
+    const uploadsRoot = path.resolve('storage/uploads');
+    for (const m of listMedia(sourceId)) {
+      let filePath = m.filePath;
+      let externalUrl = m.externalUrl;
+      if (m.source === 'upload' && filePath) {
+        const abs = path.resolve(filePath);
+        if (abs.startsWith(uploadsRoot) && fs.existsSync(abs)) {
+          const ext = path.extname(abs);
+          const name = `${newId('up')}${ext}`;
+          fs.copyFileSync(abs, path.join(uploadsRoot, name));
+          filePath = `storage/uploads/${name}`;
+        }
+      }
+      db.prepare(
+        `INSERT INTO media (id, profile_id, section, kind, title, description, platform, campaign_category,
+           source, file_path, external_url, is_public, position, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).run(
+        newId('med'),
+        newIdStr,
+        m.section,
+        m.kind,
+        m.title,
+        m.description,
+        m.platform,
+        m.campaignCategory,
+        m.source,
+        filePath,
+        externalUrl,
+        m.isPublic ? 1 : 0,
+        m.position,
+        new Date().toISOString(),
+        new Date().toISOString(),
+      );
+    }
+
+    for (const o of listOfferings(sourceId)) {
+      db.prepare(
+        `INSERT INTO offerings (id, profile_id, kind, title, description, deliverables, price, currency,
+           highlighted, position, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).run(
+        newId('off'),
+        newIdStr,
+        o.kind,
+        o.title,
+        o.description,
+        JSON.stringify(o.deliverables),
+        o.price,
+        o.currency,
+        o.highlighted ? 1 : 0,
+        o.position,
+        new Date().toISOString(),
+        new Date().toISOString(),
+      );
+    }
+  })();
+
+  return getProfileById(newIdStr);
 }
 
 // ---------------------------------------------------------------------------

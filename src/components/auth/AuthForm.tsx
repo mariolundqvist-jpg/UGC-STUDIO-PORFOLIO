@@ -184,6 +184,14 @@ export function AuthForm({ mode, inviteToken, demo }: Props) {
           />
         </Field>
 
+        {isLogin && (
+          <div className="-mt-2 text-right">
+            <Link href="/forgot" className="text-xs font-semibold text-brand-600 hover:underline">
+              {t('auth.forgot')}
+            </Link>
+          </div>
+        )}
+
         <button type="submit" className="btn-primary w-full !py-3" disabled={busy}>
           {busy ? t('actions.loading') : isLogin ? t('auth.submitLogin') : t('auth.submitSignup')}
           {!busy && <ArrowRight className="h-4 w-4" />}

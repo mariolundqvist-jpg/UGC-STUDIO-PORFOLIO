@@ -273,3 +273,147 @@ export async function arrangeProfile(profileId: string, locale: Locale = 'en'): 
 
   return { mode, changes };
 }
+
+// ---------------------------------------------------------------------------
+// Copy suggestions (headline / intro / bio)
+// ---------------------------------------------------------------------------
+
+export type SuggestField = 'headline' | 'intro' | 'bio';
+
+export interface SuggestResult {
+  suggestion: string;
+  mode: ArrangeMode;
+}
+
+function engineSuggest(
+  profile: Profile,
+  mediaCount: number,
+  field: SuggestField,
+  variant: number,
+  locale: Locale,
+): string {
+  const niche = profile.niches.slice(0, 2).join(' & ') || (locale === 'sv' ? 'innehåll' : 'content');
+  const langs =
+    profile.languages.slice(0, 3).join(locale === 'sv' ? ', ' : ', ') ||
+    (locale === 'sv' ? 'svenska & engelska' : 'English & Swedish');
+  const loc = profile.location;
+  const name = profile.displayName.split(' ')[0];
+
+  if (field === 'headline') {
+    const en = [
+      `${niche} UGC creator${loc ? ' — ' + loc : ''}`,
+      `Authentic ${niche} videos that convert${loc ? ' · ' + loc : ''}`,
+      `${niche} content in ${langs} — hooks that stop the scroll`,
+      `Short-form ${niche} creator${loc ? ' based in ' + loc : ''}`,
+    ];
+    const sv = [
+      `${niche}-UGC-kreatör${loc ? ' — ' + loc : ''}`,
+      `Autentiska ${niche}-videor som konverterar${loc ? ' · ' + loc : ''}`,
+      `${niche}-innehåll på ${langs} — hooks som stoppar scrollandet`,
+      `Kortfilmskreatör inom ${niche}${loc ? ' baserad i ' + loc : ''}`,
+    ];
+    const list = locale === 'sv' ? sv : en;
+    return list[variant % list.length];
+  }
+
+  if (field === 'intro') {
+    const en = [
+      `I create authentic ${niche} content in ${langs} — natural delivery, strong hooks, ready to post.${loc ? ' Based in ' + loc + '.' : ''}`,
+      `${mediaCount}+ examples below. I help ${niche} brands turn features into short stories people finish watching — in ${langs}.`,
+      `Fast turnaround, honest delivery, platform-native cuts for TikTok, Reels and Shorts.${loc ? ' Working from ' + loc + '.' : ''}`,
+    ];
+    const sv = [
+      `Jag skapar autentiskt ${niche}-innehåll på ${langs} — naturligt levererat, starka hooks, klart att publicera.${loc ? ' Baserad i ' + loc + '.' : ''}`,
+      `${mediaCount}+ exempel nedan. Jag hjälper ${niche}-varumärken förvandla funktioner till korta berättelser som faktiskt ses klart — på ${langs}.`,
+      `Snabb leverans, ärlig ton och plattformsanpassade klipp för TikTok, Reels och Shorts.${loc ? ' Verksam från ' + loc + '.' : ''}`,
+    ];
+    const list = locale === 'sv' ? sv : en;
+    return list[variant % list.length];
+  }
+
+  // bio
+  const en = [
+    `Hi, I'm ${name} — a UGC creator${loc ? ' based in ' + loc : ''} working with ${niche} brands.\n\nMy content feels like a friend's recommendation, not an ad: I shoot in natural light, write my own scripts and deliver platform-native cuts in ${langs}.\n\n${mediaCount} examples in my portfolio — happy to help with your next campaign.`,
+    `I'm ${name}, a ${niche} UGC creator${loc ? ' from ' + loc : ''}.\n\nOver the years I've learned that the first three seconds decide everything. My videos open with a hook, keep a natural pace and end with a clear call to action — in ${langs}.\n\nAvailable for one-off campaigns and ongoing retainers.`,
+  ];
+  const sv = [
+    `Hej, jag är ${name} — UGC-kreatör${loc ? ' baserad i ' + loc : ''} som jobbar med ${niche}-varumärken.\n\nMitt innehåll känns som en väns rekommendation, inte en annons: jag filmar i naturligt ljus, skriver mina egna manus och levererar plattformsanpassade klipp på ${langs}.\n\n${mediaCount} exempel i min portfölj — gärna med i er nästa kampanj.`,
+    `Jag är ${name}, en ${niche}-UGC-kreatör${loc ? ' från ' + loc : ''}.\n\nJag har lärt mig att de första tre sekunderna avgör allt. Mina videor öppnar med en hook, har ett naturligt tempo och avslutar med en tydlig upmaning — på ${langs}.\n\nTillgänglig för engångskampanjer och löpande samarbeten.`,
+  ];
+  const list = locale === 'sv' ? sv : en;
+  return list[variant % list.length];
+}
+
+async function llmSuggest(
+  profile: Profile,
+  field: SuggestField,
+  variant: number,
+): Promise<string> {
+  const baseUrl = (process.env.AI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '');
+  const model = process.env.AI_MODEL || 'gpt-4o-mini';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15_000);
+  try {
+    const res = await fetch(`${baseUrl}/chat/completions`, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        Authorization: `Bearer ${process.env.AI_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.8,
+        messages: [
+          {
+            role: 'system',
+            content:
+              `You write short portfolio copy for UGC creators. Reply with ONLY the ${field} text, no quotes, no labels. ` +
+              (variant > 0 ? 'Give a clearly different alternative than before. ' : '') +
+              (field === 'headline'
+                ? 'Max 160 characters.'
+                : field === 'intro'
+                  ? '1-2 sentences, max 300 characters.'
+                  : '2-3 short paragraphs, max 900 characters.'),
+          },
+          {
+            role: 'user',
+            content: JSON.stringify({
+              name: profile.displayName,
+              location: profile.location,
+              languages: profile.languages,
+              niches: profile.niches,
+              current: profile[field],
+            }),
+          },
+        ],
+      }),
+    });
+    if (!res.ok) throw new Error(`AI HTTP ${res.status}`);
+    const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
+    const text = data.choices?.[0]?.message?.content?.trim();
+    if (!text) throw new Error('Empty AI response');
+    return text.replace(/^["'\s]+|["'\s]+$/g, '');
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Suggests copy for a profile field. Mode is reported honestly to the UI. */
+export async function suggestCopy(
+  profile: Profile,
+  mediaCount: number,
+  field: SuggestField,
+  variant: number,
+  locale: Locale,
+): Promise<SuggestResult> {
+  if (process.env.AI_API_KEY) {
+    try {
+      const suggestion = await llmSuggest(profile, field, variant);
+      return { suggestion, mode: 'llm' };
+    } catch {
+      // fall through to engine
+    }
+  }
+  return { suggestion: engineSuggest(profile, mediaCount, field, variant, locale), mode: 'engine' };
+}

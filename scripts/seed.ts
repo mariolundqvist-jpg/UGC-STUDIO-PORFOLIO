@@ -735,6 +735,23 @@ insertOfferings(sofia, [
 insertPayment(sofia, userAgency);
 
 // ---------------------------------------------------------------------------
+// daily view history for published profiles (last 30 days, deterministic)
+// ---------------------------------------------------------------------------
+const dayStmt = db.prepare(
+  `INSERT OR REPLACE INTO profile_views (profile_id, day, views) VALUES (?, ?, ?)`,
+);
+for (const pid of [alva, nora]) {
+  for (let i = 29; i >= 0; i--) {
+    const day = new Date(Date.now() - i * 86400_000).toISOString().slice(0, 10);
+    const wobble = (Math.sin(i * 1.7 + pid.length) + 1) * 8; // 0..16
+    const trend = (29 - i) * 0.4; // gentle growth over the month
+    const weekend = [0, 6].includes(new Date(day).getDay()) ? -4 : 3;
+    const views = Math.max(1, Math.round(7 + wobble + trend + weekend));
+    dayStmt.run(pid, day, views);
+  }
+}
+
+// ---------------------------------------------------------------------------
 console.log('Seed complete.');
 console.log('  creator login: demo@ugcstudio.app / demo1234  (Alva — published)');
 console.log('  agency  login: agency@ugcstudio.app / demo1234 (Nordic UGC Studio)');

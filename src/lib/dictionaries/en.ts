@@ -433,6 +433,46 @@ export const en = {
   'footer.login': 'Log in',
   'footer.signup': 'Sign up',
   'footer.rights': 'All rights reserved.',
+
+  // Insights ----------------------------------------------------------------
+  'nav.insights': 'Insights',
+  'insights.title': 'Portfolio insights',
+  'insights.sub': 'Views over time and how your page performs.',
+  'insights.select': 'Portfolio',
+  'insights.totalViews': 'Total views',
+  'insights.last30': 'Last 30 days',
+  'insights.perDay': 'avg / day',
+  'insights.topDay': 'Best day',
+  'insights.messages': 'Messages',
+  'insights.publishedSince': 'Published',
+  'insights.noData': 'No views recorded yet — copy your link and share it with brands.',
+
+  // Password reset ----------------------------------------------------------
+  'auth.forgot': 'Forgot password?',
+  'auth.forgotTitle': 'Reset your password',
+  'auth.forgotSub': 'Enter your email and we will create a reset link.',
+  'auth.forgotCta': 'Create reset link',
+  'auth.resetLinkReady': 'Reset link ready — open it or copy it:',
+  'auth.noEmailNote':
+    'Email delivery is not configured, so copy the link and send it yourself.',
+  'auth.resetTitle': 'Choose a new password',
+  'auth.resetCta': 'Set new password',
+  'auth.confirmPassword': 'Confirm password',
+  'auth.resetInvalid': 'This reset link is invalid or has expired.',
+  'auth.resetDone': 'Password updated — log in with your new password.',
+  'auth.backToLogin': 'Back to login',
+
+  // Copy suggestions --------------------------------------------------------
+  'profile.suggest': 'Suggest',
+  'profile.suggesting': 'Thinking…',
+
+  // Offerings ---------------------------------------------------------------
+  'offering.currency': 'Currency',
+
+  // Duplicate ---------------------------------------------------------------
+  'settings.duplicate': 'Duplicate portfolio',
+  'settings.duplicateHint': 'Creates an unpublished copy with the same media and offerings.',
+  'settings.duplicated': 'Portfolio duplicated.',
 } as const;
 
 export type DictKey = keyof typeof en;

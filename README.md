@@ -38,18 +38,28 @@ clearly-labeled **test checkout** all work out of the box.
 ## What works (tested end-to-end)
 
 - **Auth** — signup (creator/agency), login, logout, DB-backed sessions, scrypt hashing,
+  **password reset** (no email service: a one-hour reset link is created and shown to
+  copy/send manually, same honest pattern as invites; resets revoke all sessions),
   account settings (name, language, password), **account deletion** cascades profiles,
   media and messages.
 - **Creator portfolio builder** — profile (photo upload, name, location, headline, intro,
   bio, languages, niches, social links), media library (upload video/image *or* external
   URL incl. YouTube embed; title, description, platform, campaign category, section,
   per-item public toggle, reorder, delete), sections (UGC / demos / testimonials / app /
-  **AI-generated** / other), services & packages (deliverables, prices, highlight),
-  contact settings (mailto or built-in form), inbox for form messages, slug editor,
-  delete portfolio, **preview before publishing**.
+  **AI-generated** / other), services & packages (deliverables, prices in **USD/EUR/SEK/GBP**,
+  highlight), contact settings (mailto or built-in form), inbox for form messages, slug
+  editor, delete portfolio, **preview before publishing**.
 - **Auto-arrange (“AI”)** — one click groups items into the right sections, reorders them
   and fills missing headline/intro. Runs the **built-in local layout engine** by default;
   uses an LLM only if `AI_API_KEY` is set — the UI always shows which mode ran.
+- **AI copy suggestions** — a *Suggest* button next to headline, intro and bio cycles
+  through alternative copy (engine templates or LLM when configured), with the active
+  mode shown next to the button; suggestions stay editable until you save.
+- **Insights** — `/dashboard/insights` shows per-portfolio view statistics: 30-day bar
+  chart, totals, best day, message counts (view history is tracked on every public-page
+  view). No chart library — plain CSS bars.
+- **Duplicate portfolio** — copies profile, media files (duplicated on disk so deletes
+  don't collide), offerings and settings into a new draft; owner or managing agency.
 - **Publish flow** — checklist, **$12.98 one-time unlock** (test checkout until Stripe is
   configured), publish/unpublish, copy shareable link `/p/<slug>`, view counter.
 - **Agency dashboard** — create/invite/delete creators, status badges
@@ -74,9 +84,10 @@ clearly-labeled **test checkout** all work out of the box.
 | `SESSION_SECRET` | Cookie signing secret (auto-generated dev secret otherwise). |
 | `NEXT_PUBLIC_SITE_URL` | Absolute URLs in share links (defaults to request origin). |
 
-Not included on purpose (no fake integrations): email delivery — invite links are shown
-to copy/send manually; production media host (S3/Cloudinary) and Postgres — swap points
-are isolated in `src/lib/media.ts` and `src/lib/db.ts`.
+Not included on purpose (no fake integrations): email delivery — invite and
+password-reset links are shown to copy/send manually; production media host
+(S3/Cloudinary) and Postgres — swap points are isolated in `src/lib/media.ts` and
+`src/lib/db.ts`.
 
 ## Tech stack (why)
 

@@ -434,4 +434,44 @@ export const sv: Record<DictKey, string> = {
   'footer.login': 'Logga in',
   'footer.signup': 'Skapa konto',
   'footer.rights': 'Alla rättigheter förbehållna.',
+
+  // Insights ----------------------------------------------------------------
+  'nav.insights': 'Insikter',
+  'insights.title': 'Portföljinsikter',
+  'insights.sub': 'Visningar över tid och hur din sida presterar.',
+  'insights.select': 'Portfölj',
+  'insights.totalViews': 'Visningar totalt',
+  'insights.last30': 'Senaste 30 dagarna',
+  'insights.perDay': 'snitt / dag',
+  'insights.topDay': 'Bästa dag',
+  'insights.messages': 'Meddelanden',
+  'insights.publishedSince': 'Publicerad',
+  'insights.noData': 'Inga visningar registrerade än — kopiera din länk och dela den med varumärken.',
+
+  // Password reset ----------------------------------------------------------
+  'auth.forgot': 'Glömt lösenordet?',
+  'auth.forgotTitle': 'Återställ ditt lösenord',
+  'auth.forgotSub': 'Ange din e-post så skapar vi en återställningslänk.',
+  'auth.forgotCta': 'Skapa återställningslänk',
+  'auth.resetLinkReady': 'Återställningslänk klar — öppna den eller kopiera den:',
+  'auth.noEmailNote':
+    'E-postleverans är inte konfigurerad, så kopiera länken och skicka själv.',
+  'auth.resetTitle': 'Välj ett nytt lösenord',
+  'auth.resetCta': 'Sätt nytt lösenord',
+  'auth.confirmPassword': 'Bekräfta lösenord',
+  'auth.resetInvalid': 'Denna återställningslänk är ogiltig eller har gått ut.',
+  'auth.resetDone': 'Lösenordet uppdaterat — logga in med ditt nya lösenord.',
+  'auth.backToLogin': 'Tillbaka till inloggning',
+
+  // Copy suggestions --------------------------------------------------------
+  'profile.suggest': 'Förslag',
+  'profile.suggesting': 'Funderar…',
+
+  // Offerings ---------------------------------------------------------------
+  'offering.currency': 'Valuta',
+
+  // Duplicate ---------------------------------------------------------------
+  'settings.duplicate': 'Duplicera portfölj',
+  'settings.duplicateHint': 'Skapar en opublicerad kopia med samma media och erbjudanden.',
+  'settings.duplicated': 'Portföljen duplicerad.',
 };
