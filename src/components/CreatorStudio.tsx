@@ -18,36 +18,19 @@ type Profile = {
   website: string;
 };
 
-type Video = {
-  id: string;
-  title: string;
-  description: string;
-  external_url: string;
-  content_type: string | null;
-  has_file: boolean;
-  created_at: string;
-};
-
 const copy = {
   sv: {
     title: "Creator-studio",
-    lead: "Bygg din portfolio: bio, sociala länkar och videos. Sparat i UGC Studios databas.",
+    lead: "Bygg din portfolio med bio och länkar till TikTok, Instagram, YouTube och webb — där ditt material redan finns.",
     profile: "Din profil",
     displayName: "Visningsnamn",
     bio: "Om dig",
     email: "E-post",
     socials: "Sociala kanaler",
+    socialHint: "Länka kanalerna där du publicerar. Brands tittar där — ingen filuppladdning behövs.",
     saveProfile: "Spara profil",
     saving: "Sparar…",
     saved: "Profil sparad.",
-    videos: "Dina videos",
-    videoTitle: "Titel",
-    videoDesc: "Beskrivning",
-    videoUrl: "Videolänk (TikTok, Drive, Loom…)",
-    videoFile: "Eller ladda upp fil (max 8 MB)",
-    addVideo: "Lägg till video",
-    empty: "Inga videos ännu.",
-    delete: "Ta bort",
     back: "Till startsidan",
     loadError: "Kunde inte ladda studio. Försök igen.",
     saveError: "Kunde inte spara.",
@@ -55,23 +38,16 @@ const copy = {
   },
   en: {
     title: "Creator studio",
-    lead: "Build your portfolio: bio, social links and videos. Saved in the UGC Studio database.",
+    lead: "Build your portfolio with a bio and links to TikTok, Instagram, YouTube and your site — where your work already lives.",
     profile: "Your profile",
     displayName: "Display name",
     bio: "About you",
     email: "Email",
     socials: "Social channels",
+    socialHint: "Link the channels where you publish. Brands review there — no file uploads needed.",
     saveProfile: "Save profile",
     saving: "Saving…",
     saved: "Profile saved.",
-    videos: "Your videos",
-    videoTitle: "Title",
-    videoDesc: "Description",
-    videoUrl: "Video link (TikTok, Drive, Loom…)",
-    videoFile: "Or upload a file (max 8 MB)",
-    addVideo: "Add video",
-    empty: "No videos yet.",
-    delete: "Delete",
     back: "Back to home",
     loadError: "Could not load studio. Please try again.",
     saveError: "Could not save.",
@@ -79,23 +55,16 @@ const copy = {
   },
   no: {
     title: "Creator-studio",
-    lead: "Bygg portfolio: bio, sosiale lenker og videoer. Lagret i UGC Studios database.",
+    lead: "Bygg portfolio med bio og lenker til TikTok, Instagram, YouTube og nettsted — der materialet ditt allerede ligger.",
     profile: "Din profil",
     displayName: "Visningsnavn",
     bio: "Om deg",
     email: "E-post",
     socials: "Sosiale kanaler",
+    socialHint: "Lenk kanalene der du publiserer. Brands ser der — ingen filopplasting trengs.",
     saveProfile: "Lagre profil",
     saving: "Lagrer…",
     saved: "Profil lagret.",
-    videos: "Dine videoer",
-    videoTitle: "Tittel",
-    videoDesc: "Beskrivelse",
-    videoUrl: "Videolenke (TikTok, Drive, Loom…)",
-    videoFile: "Eller last opp fil (maks 8 MB)",
-    addVideo: "Legg til video",
-    empty: "Ingen videoer ennå.",
-    delete: "Slett",
     back: "Til forsiden",
     loadError: "Kunne ikke laste studio. Prøv igjen.",
     saveError: "Kunne ikke lagre.",
@@ -103,23 +72,16 @@ const copy = {
   },
   da: {
     title: "Creator-studio",
-    lead: "Byg din portfolio: bio, sociale links og videoer. Gemt i UGC Studios database.",
+    lead: "Byg din portfolio med bio og links til TikTok, Instagram, YouTube og website — hvor dit materiale allerede ligger.",
     profile: "Din profil",
     displayName: "Visningsnavn",
     bio: "Om dig",
     email: "E-mail",
     socials: "Sociale kanaler",
+    socialHint: "Link kanalerne, hvor du publicerer. Brands ser der — ingen filupload nødvendig.",
     saveProfile: "Gem profil",
     saving: "Gemmer…",
     saved: "Profil gemt.",
-    videos: "Dine videoer",
-    videoTitle: "Titel",
-    videoDesc: "Beskrivelse",
-    videoUrl: "Videolink (TikTok, Drive, Loom…)",
-    videoFile: "Eller upload fil (maks 8 MB)",
-    addVideo: "Tilføj video",
-    empty: "Ingen videoer endnu.",
-    delete: "Slet",
     back: "Til forsiden",
     loadError: "Kunne ikke indlæse studio. Prøv igen.",
     saveError: "Kunne ikke gemme.",
@@ -133,7 +95,6 @@ export default function CreatorStudio() {
   const [error, setError] = useState<string | null>(null);
   const [profileSaved, setProfileSaved] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
-  const [addingVideo, setAddingVideo] = useState(false);
   const [profile, setProfile] = useState<Profile>({
     display_name: "",
     bio: "",
@@ -143,7 +104,6 @@ export default function CreatorStudio() {
     youtube: "",
     website: "",
   });
-  const [videos, setVideos] = useState<Video[]>([]);
 
   const t = copy[lang];
   const landing = dictionaries[lang];
@@ -160,15 +120,11 @@ export default function CreatorStudio() {
       setLoading(true);
       setError(null);
       try {
-        const [profileRes, videosRes] = await Promise.all([
-          fetch("/api/creators/profile"),
-          fetch("/api/creators/videos"),
-        ]);
-        if (!profileRes.ok || !videosRes.ok) {
+        const profileRes = await fetch("/api/creators/profile");
+        if (!profileRes.ok) {
           throw new Error("load_failed");
         }
         const profileJson = (await profileRes.json()) as { profile: Profile };
-        const videosJson = (await videosRes.json()) as { videos: Video[] };
         if (cancelled) return;
         if (profileJson.profile) {
           setProfile({
@@ -181,7 +137,6 @@ export default function CreatorStudio() {
             website: profileJson.profile.website ?? "",
           });
         }
-        setVideos(videosJson.videos ?? []);
       } catch {
         if (!cancelled) setError(t.loadError);
       } finally {
@@ -228,45 +183,6 @@ export default function CreatorStudio() {
     }
   }
 
-  async function addVideo(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setAddingVideo(true);
-    setError(null);
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    try {
-      const res = await fetch("/api/creators/videos", {
-        method: "POST",
-        body: data,
-      });
-      if (!res.ok) {
-        const payload = (await res.json().catch(() => null)) as {
-          error?: string;
-        } | null;
-        throw new Error(payload?.error ?? "save_failed");
-      }
-      const json = (await res.json()) as { video: Video };
-      setVideos((prev) => [json.video, ...prev]);
-      form.reset();
-    } catch {
-      setError(t.saveError);
-    } finally {
-      setAddingVideo(false);
-    }
-  }
-
-  async function removeVideo(id: string) {
-    setError(null);
-    const res = await fetch(`/api/creators/videos?id=${encodeURIComponent(id)}`, {
-      method: "DELETE",
-    });
-    if (!res.ok) {
-      setError(t.saveError);
-      return;
-    }
-    setVideos((prev) => prev.filter((video) => video.id !== id));
-  }
-
   return (
     <>
       <header className="site-header">
@@ -308,156 +224,96 @@ export default function CreatorStudio() {
           {loading ? <p>{landing.submitting}</p> : null}
 
           {!loading ? (
-            <div className="studio-grid">
-              <form className="studio-card form" onSubmit={saveProfile}>
-                <h3>{t.profile}</h3>
+            <form className="studio-card form studio-card-wide" onSubmit={saveProfile}>
+              <h3>{t.profile}</h3>
+              <div className="field">
+                <label htmlFor="display_name">{t.displayName}</label>
+                <input
+                  id="display_name"
+                  value={profile.display_name}
+                  onChange={(e) =>
+                    setProfile((p) => ({ ...p, display_name: e.target.value }))
+                  }
+                  required
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="email">{t.email}</label>
+                <input
+                  id="email"
+                  type="email"
+                  value={profile.email}
+                  onChange={(e) =>
+                    setProfile((p) => ({ ...p, email: e.target.value }))
+                  }
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="bio">{t.bio}</label>
+                <textarea
+                  id="bio"
+                  value={profile.bio}
+                  onChange={(e) =>
+                    setProfile((p) => ({ ...p, bio: e.target.value }))
+                  }
+                  rows={5}
+                />
+              </div>
+              <h3>{t.socials}</h3>
+              <p className="form-note">{t.socialHint}</p>
+              <div className="form-row">
                 <div className="field">
-                  <label htmlFor="display_name">{t.displayName}</label>
+                  <label htmlFor="tiktok">TikTok</label>
                   <input
-                    id="display_name"
-                    value={profile.display_name}
+                    id="tiktok"
+                    value={profile.tiktok}
                     onChange={(e) =>
-                      setProfile((p) => ({ ...p, display_name: e.target.value }))
+                      setProfile((p) => ({ ...p, tiktok: e.target.value }))
                     }
-                    required
+                    placeholder="@handle or URL"
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="email">{t.email}</label>
+                  <label htmlFor="instagram">Instagram</label>
                   <input
-                    id="email"
-                    type="email"
-                    value={profile.email}
+                    id="instagram"
+                    value={profile.instagram}
                     onChange={(e) =>
-                      setProfile((p) => ({ ...p, email: e.target.value }))
+                      setProfile((p) => ({ ...p, instagram: e.target.value }))
                     }
+                    placeholder="@handle or URL"
                   />
-                </div>
-                <div className="field">
-                  <label htmlFor="bio">{t.bio}</label>
-                  <textarea
-                    id="bio"
-                    value={profile.bio}
-                    onChange={(e) =>
-                      setProfile((p) => ({ ...p, bio: e.target.value }))
-                    }
-                    rows={5}
-                  />
-                </div>
-                <h3>{t.socials}</h3>
-                <div className="form-row">
-                  <div className="field">
-                    <label htmlFor="tiktok">TikTok</label>
-                    <input
-                      id="tiktok"
-                      value={profile.tiktok}
-                      onChange={(e) =>
-                        setProfile((p) => ({ ...p, tiktok: e.target.value }))
-                      }
-                      placeholder="@handle or URL"
-                    />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="instagram">Instagram</label>
-                    <input
-                      id="instagram"
-                      value={profile.instagram}
-                      onChange={(e) =>
-                        setProfile((p) => ({ ...p, instagram: e.target.value }))
-                      }
-                      placeholder="@handle or URL"
-                    />
-                  </div>
-                </div>
-                <div className="form-row">
-                  <div className="field">
-                    <label htmlFor="youtube">YouTube</label>
-                    <input
-                      id="youtube"
-                      value={profile.youtube}
-                      onChange={(e) =>
-                        setProfile((p) => ({ ...p, youtube: e.target.value }))
-                      }
-                      placeholder="@channel or URL"
-                    />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="website">Website</label>
-                    <input
-                      id="website"
-                      value={profile.website}
-                      onChange={(e) =>
-                        setProfile((p) => ({ ...p, website: e.target.value }))
-                      }
-                      placeholder="https://"
-                    />
-                  </div>
-                </div>
-                <button className="btn btn-primary" type="submit" disabled={savingProfile}>
-                  {savingProfile ? t.saving : t.saveProfile}
-                </button>
-                {profileSaved ? <p className="form-note">{t.saved}</p> : null}
-              </form>
-
-              <div className="studio-stack">
-                <form className="studio-card form" onSubmit={addVideo}>
-                  <h3>{t.videos}</h3>
-                  <div className="field">
-                    <label htmlFor="title">{t.videoTitle}</label>
-                    <input id="title" name="title" required />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="description">{t.videoDesc}</label>
-                    <textarea id="description" name="description" rows={3} />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="externalUrl">{t.videoUrl}</label>
-                    <input id="externalUrl" name="externalUrl" type="url" />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="file">{t.videoFile}</label>
-                    <input id="file" name="file" type="file" accept="video/*" />
-                  </div>
-                  <button className="btn btn-mint" type="submit" disabled={addingVideo}>
-                    {addingVideo ? t.saving : t.addVideo}
-                  </button>
-                </form>
-
-                <div className="video-list">
-                  {videos.length === 0 ? (
-                    <p className="form-note">{t.empty}</p>
-                  ) : (
-                    videos.map((video) => (
-                      <article key={video.id} className="video-item">
-                        <div>
-                          <h3>{video.title}</h3>
-                          {video.description ? <p>{video.description}</p> : null}
-                          {video.external_url ? (
-                            <a href={video.external_url} target="_blank" rel="noreferrer">
-                              {video.external_url}
-                            </a>
-                          ) : null}
-                          {video.has_file ? (
-                            <video
-                              controls
-                              src={`/api/creators/videos/${video.id}/file`}
-                              style={{ width: "100%", marginTop: "0.75rem", borderRadius: "12px" }}
-                            />
-                          ) : null}
-                        </div>
-                        <button
-                          type="button"
-                          className="btn btn-ghost"
-                          onClick={() => void removeVideo(video.id)}
-                        >
-                          {t.delete}
-                        </button>
-                      </article>
-                    ))
-                  )}
                 </div>
               </div>
-            </div>
+              <div className="form-row">
+                <div className="field">
+                  <label htmlFor="youtube">YouTube</label>
+                  <input
+                    id="youtube"
+                    value={profile.youtube}
+                    onChange={(e) =>
+                      setProfile((p) => ({ ...p, youtube: e.target.value }))
+                    }
+                    placeholder="@channel or URL"
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="website">Website</label>
+                  <input
+                    id="website"
+                    value={profile.website}
+                    onChange={(e) =>
+                      setProfile((p) => ({ ...p, website: e.target.value }))
+                    }
+                    placeholder="https://"
+                  />
+                </div>
+              </div>
+              <button className="btn btn-primary" type="submit" disabled={savingProfile}>
+                {savingProfile ? t.saving : t.saveProfile}
+              </button>
+              {profileSaved ? <p className="form-note">{t.saved}</p> : null}
+            </form>
           ) : null}
         </div>
       </main>
