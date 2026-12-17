@@ -1,7 +1,7 @@
 import { requireIdentity } from "../../../../../cursor/identity";
 import { sql } from "../../../../lib/db";
 
-const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+const MAX_VIDEOS_PER_CREATOR = 20;
 
 type VideoRow = {
   id: string;
@@ -28,9 +28,10 @@ export async function GET(request: Request) {
 
   const rows = await sql<VideoRow>(
     `select id::text, title, description, external_url, content_type,
-            (file_bytes is not null) as has_file, created_at::text
+            false as has_file, created_at::text
      from creator_videos
      where owner_sub = $1
+       and coalesce(external_url, '') <> ''
      order by created_at desc`,
     [identity.sub],
   );
@@ -48,64 +49,51 @@ export async function POST(request: Request) {
   await ensureProfile(identity.sub, identity.email ?? "", identity.name ?? "");
 
   const contentType = request.headers.get("content-type") ?? "";
-  let title = "";
-  let description = "";
-  let externalUrl = "";
-  let fileBytes: Buffer | null = null;
-  let fileContentType: string | null = null;
-
   if (contentType.includes("multipart/form-data")) {
-    const form = await request.formData();
-    title = String(form.get("title") ?? "").trim();
-    description = String(form.get("description") ?? "").trim();
-    externalUrl = String(form.get("externalUrl") ?? form.get("external_url") ?? "").trim();
-    const file = form.get("file");
-    if (file instanceof File && file.size > 0) {
-      if (file.size > MAX_UPLOAD_BYTES) {
-        return Response.json({ error: "file_too_large" }, { status: 413 });
-      }
-      if (!file.type.startsWith("video/") && file.type !== "application/octet-stream") {
-        return Response.json({ error: "invalid_file_type" }, { status: 400 });
-      }
-      fileBytes = Buffer.from(await file.arrayBuffer());
-      fileContentType = file.type || "video/mp4";
-    }
-  } else {
-    let body: Record<string, unknown>;
-    try {
-      body = (await request.json()) as Record<string, unknown>;
-    } catch {
-      return Response.json({ error: "invalid_json" }, { status: 400 });
-    }
-    title = String(body.title ?? "").trim();
-    description = String(body.description ?? "").trim();
-    externalUrl = String(body.externalUrl ?? body.external_url ?? "").trim();
+    return Response.json(
+      { error: "file_uploads_disabled", hint: "link_social_channels" },
+      { status: 400 },
+    );
   }
+
+  let body: Record<string, unknown>;
+  try {
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return Response.json({ error: "invalid_json" }, { status: 400 });
+  }
+
+  const title = String(body.title ?? "").trim();
+  const description = String(body.description ?? "").trim();
+  const externalUrl = String(body.externalUrl ?? body.external_url ?? "").trim();
 
   if (!title) {
     return Response.json({ error: "title_required" }, { status: 400 });
   }
-  if (!externalUrl && !fileBytes) {
-    return Response.json({ error: "video_required" }, { status: 400 });
+  if (!externalUrl) {
+    return Response.json({ error: "url_required" }, { status: 400 });
   }
-  if (externalUrl && !/^https?:\/\//i.test(externalUrl)) {
+  if (!/^https?:\/\//i.test(externalUrl)) {
     return Response.json({ error: "invalid_url" }, { status: 400 });
+  }
+
+  const countRows = await sql<{ count: string }>(
+    `select count(*)::text as count
+     from creator_videos
+     where owner_sub = $1`,
+    [identity.sub],
+  );
+  if (Number(countRows[0]?.count ?? 0) >= MAX_VIDEOS_PER_CREATOR) {
+    return Response.json({ error: "video_limit_reached" }, { status: 429 });
   }
 
   const rows = await sql<VideoRow>(
     `insert into creator_videos
        (owner_sub, title, description, external_url, content_type, file_bytes)
-     values ($1, $2, $3, $4, $5, $6)
+     values ($1, $2, $3, $4, null, null)
      returning id::text, title, description, external_url, content_type,
-               (file_bytes is not null) as has_file, created_at::text`,
-    [
-      identity.sub,
-      title,
-      description,
-      externalUrl,
-      fileContentType,
-      fileBytes,
-    ],
+               false as has_file, created_at::text`,
+    [identity.sub, title, description, externalUrl],
   );
 
   return Response.json(

@@ -221,9 +221,9 @@ const sv: Dict = {
   ],
   creatorTitle: "För creators",
   creatorLead:
-    "Bygg portfolio, länka sociala kanaler, ladda upp videos och ansök till kampanjer — utan cold pitching.",
+    "Bygg portfolio, länka dina sociala kanaler där materialet redan finns och ansök till kampanjer — utan cold pitching.",
   creatorBullets: [
-    "Portfolio med video-uploads",
+    "Portfolio med bio och sociala länkar",
     "Länka TikTok, Instagram, YouTube m.fl.",
     "Tydliga briefs och fair kontrakt",
     "Feedback som höjer din hit-rate",
@@ -323,7 +323,7 @@ const sv: Dict = {
     },
     {
       q: "Kan creators bygga portfolio här?",
-      a: "Ja. Creators skapar profil, skriver om sig själva, länkar sociala kanaler och laddar upp videos.",
+      a: "Ja. Creators skapar profil, skriver om sig själva och länkar TikTok, Instagram, YouTube och webb där deras material finns.",
     },
     {
       q: "Vad är Telegram-utbildningen?",
@@ -430,9 +430,9 @@ const en: Dict = {
   ],
   creatorTitle: "For creators",
   creatorLead:
-    "Build a portfolio, link socials, upload videos and apply to campaigns — no cold pitching.",
+    "Build a portfolio, link the social channels where your work already lives, and apply to campaigns — no cold pitching.",
   creatorBullets: [
-    "Portfolio with video uploads",
+    "Portfolio with bio and social links",
     "Link TikTok, Instagram, YouTube and more",
     "Clear briefs and fair contracts",
     "Feedback that lifts your hit rate",
@@ -532,7 +532,7 @@ const en: Dict = {
     },
     {
       q: "Can creators build a portfolio here?",
-      a: "Yes. Creators create a profile, write about themselves, link social channels and upload videos.",
+      a: "Yes. Creators create a profile, write about themselves, and link TikTok, Instagram, YouTube and their site where their work lives.",
     },
     {
       q: "What is the Telegram education?",
@@ -630,9 +630,9 @@ const no: Dict = {
   ],
   creatorTitle: "For creators",
   creatorLead:
-    "Bygg portfolio, lenk sosiale kanaler, last opp videoer og søk på kampanjer.",
+    "Bygg portfolio, lenk sosiale kanaler der materialet ditt allerede ligger, og søk på kampanjer.",
   creatorBullets: [
-    "Portfolio med video-opplasting",
+    "Portfolio med bio og sosiale lenker",
     "Lenk TikTok, Instagram, YouTube m.m.",
     "Tydelige briefs og fair kontrakter",
     "Feedback som hever hit-raten",
@@ -729,7 +729,7 @@ const no: Dict = {
     },
     {
       q: "Kan creators bygge portfolio her?",
-      a: "Ja. Creators lager profil, skriver om seg selv, lenker sosiale kanaler og laster opp videoer.",
+      a: "Ja. Creators lager profil, skriver om seg selv og lenker TikTok, Instagram, YouTube og nettsted der materialet ligger.",
     },
     {
       q: "Hva er Telegram-opplæringen?",
@@ -826,9 +826,9 @@ const da: Dict = {
   ],
   creatorTitle: "Til creators",
   creatorLead:
-    "Byg portfolio, link sociale kanaler, upload videoer og ansøg til kampagner.",
+    "Byg portfolio, link sociale kanaler hvor dit materiale allerede ligger, og ansøg til kampagner.",
   creatorBullets: [
-    "Portfolio med video-uploads",
+    "Portfolio med bio og sociale links",
     "Link TikTok, Instagram, YouTube m.fl.",
     "Klare briefs og fair kontrakter",
     "Feedback der løfter din hit-rate",
@@ -925,7 +925,7 @@ const da: Dict = {
     },
     {
       q: "Kan creators bygge portfolio her?",
-      a: "Ja. Creators opretter profil, skriver om sig selv, linker sociale kanaler og uploader videoer.",
+      a: "Ja. Creators opretter profil, skriver om sig selv og linker TikTok, Instagram, YouTube og website, hvor materialet ligger.",
     },
     {
       q: "Hvad er Telegram-uddannelsen?",
