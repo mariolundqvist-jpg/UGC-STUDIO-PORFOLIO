@@ -17,6 +17,7 @@ type Dict = {
   navPricing: string;
   navFaq: string;
   navCta: string;
+  navPortfolio: string;
   heroEyebrow: string;
   heroTitleBefore: string;
   heroTitleEm: string;
@@ -123,6 +124,8 @@ type Dict = {
   phMessageBrand: string;
   phMessageCreator: string;
   submit: string;
+  submitting: string;
+  formError: string;
   formNote: string;
   faqEyebrow: string;
   faqTitle: string;
@@ -140,6 +143,7 @@ const sv: Dict = {
   navPricing: "Priser",
   navFaq: "FAQ",
   navCta: "Anslut dig",
+  navPortfolio: "Creator-studio",
   heroEyebrow: "Nordens UGC-kontraktstudio",
   heroTitleBefore: "Brands som vill synas. ",
   heroTitleEm: "Creators",
@@ -303,7 +307,9 @@ const sv: Dict = {
   phMessageBrand: "T.ex. 10 UGC-ads för produktlansering i SE + UK",
   phMessageCreator: "T.ex. talking-head demos, unboxing, lifestyle hooks",
   submit: "Skicka intresseanmälan",
-  formNote: "Early access · ingen kreditkort · vi svarar personligen.",
+  submitting: "Skickar…",
+  formError: "Kunde inte spara just nu. Försök igen om en stund.",
+  formNote: "Early access · ingen kreditkort · vi svarar personligen. Sparat i vår databas.",
   faqEyebrow: "FAQ",
   faqTitle: "Vanliga frågor",
   faqs: [
@@ -346,6 +352,7 @@ const en: Dict = {
   navPricing: "Pricing",
   navFaq: "FAQ",
   navCta: "Join",
+  navPortfolio: "Creator studio",
   heroEyebrow: "The Nordic UGC contract studio",
   heroTitleBefore: "Brands that want reach. ",
   heroTitleEm: "Creators",
@@ -509,7 +516,9 @@ const en: Dict = {
   phMessageBrand: "e.g. 10 UGC ads for a product launch in SE + UK",
   phMessageCreator: "e.g. talking-head demos, unboxing, lifestyle hooks",
   submit: "Send interest",
-  formNote: "Early access · no credit card · we reply personally.",
+  submitting: "Sending…",
+  formError: "Could not save right now. Please try again shortly.",
+  formNote: "Early access · no credit card · we reply personally. Saved to our database.",
   faqEyebrow: "FAQ",
   faqTitle: "Common questions",
   faqs: [
@@ -552,6 +561,7 @@ const no: Dict = {
   navPricing: "Priser",
   navFaq: "FAQ",
   navCta: "Bli med",
+  navPortfolio: "Creator-studio",
   heroEyebrow: "Nordens UGC-kontraktstudio",
   heroTitleBefore: "Merkevarer som vil synes. ",
   heroTitleEm: "Creators",
@@ -704,7 +714,9 @@ const no: Dict = {
   phMessageBrand: "F.eks. 10 UGC-ads for produktlansering i NO + UK",
   phMessageCreator: "F.eks. talking-head demos, unboxing, lifestyle hooks",
   submit: "Send interesse",
-  formNote: "Early access · ingen kredittkort · vi svarer personlig.",
+  submitting: "Sender…",
+  formError: "Kunne ikke lagre akkurat nå. Prøv igjen snart.",
+  formNote: "Early access · ingen kredittkort · vi svarer personlig. Lagret i databasen vår.",
   faqTitle: "Vanlige spørsmål",
   faqs: [
     {
@@ -745,6 +757,7 @@ const da: Dict = {
   navPricing: "Priser",
   navFaq: "FAQ",
   navCta: "Tilmeld dig",
+  navPortfolio: "Creator-studio",
   heroEyebrow: "Nordens UGC-kontraktstudio",
   heroTitleBefore: "Brands der vil synes. ",
   heroTitleEm: "Creators",
@@ -897,7 +910,9 @@ const da: Dict = {
   phMessageBrand: "Fx 10 UGC-ads til produktlancering i DK + UK",
   phMessageCreator: "Fx talking-head demos, unboxing, lifestyle hooks",
   submit: "Send interesse",
-  formNote: "Early access · intet kreditkort · vi svarer personligt.",
+  submitting: "Sender…",
+  formError: "Kunne ikke gemme lige nu. Prøv igen snart.",
+  formNote: "Early access · intet kreditkort · vi svarer personligt. Gemt i vores database.",
   faqTitle: "Ofte stillede spørgsmål",
   faqs: [
     {

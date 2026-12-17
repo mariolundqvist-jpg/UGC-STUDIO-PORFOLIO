@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState, type FormEvent } from "react";
 import {
   LANGS,
@@ -6,28 +8,10 @@ import {
   detectLang,
   type Lang,
   type PlanId,
-} from "./i18n";
+} from "../i18n";
 
 type Role = "brand" | "creator";
 type Billing = "monthly" | "yearly";
-
-type Lead = {
-  role: Role;
-  name: string;
-  email: string;
-  company: string;
-  market: string;
-  message: string;
-  plan?: PlanId;
-  createdAt: string;
-};
-
-function saveLead(lead: Lead) {
-  const key = "ugc-studio-leads";
-  const existing = JSON.parse(localStorage.getItem(key) ?? "[]") as Lead[];
-  existing.unshift(lead);
-  localStorage.setItem(key, JSON.stringify(existing.slice(0, 100)));
-}
 
 function formatUsd(amount: number) {
   return new Intl.NumberFormat("en-US", {
@@ -37,11 +21,13 @@ function formatUsd(amount: number) {
   }).format(amount);
 }
 
-export default function App() {
+export default function LandingPage() {
   const [lang, setLang] = useState<Lang>("sv");
   const [role, setRole] = useState<Role>("brand");
   const [billing, setBilling] = useState<Billing>("monthly");
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const [selectedPlan, setSelectedPlan] = useState<PlanId | null>(null);
 
   useEffect(() => {
@@ -58,10 +44,12 @@ export default function App() {
 
   const t = dictionaries[lang];
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setFormError(null);
+    setSubmitting(true);
     const data = new FormData(event.currentTarget);
-    const lead: Lead = {
+    const payload = {
       role,
       name: String(data.get("name") ?? "").trim(),
       email: String(data.get("email") ?? "").trim(),
@@ -69,11 +57,24 @@ export default function App() {
       market: String(data.get("market") ?? "").trim(),
       message: String(data.get("message") ?? "").trim(),
       plan: selectedPlan ?? undefined,
-      createdAt: new Date().toISOString(),
+      billing,
     };
-    saveLead(lead);
-    setSubmitted(true);
-    event.currentTarget.reset();
+    try {
+      const res = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        throw new Error("save_failed");
+      }
+      setSubmitted(true);
+      event.currentTarget.reset();
+    } catch {
+      setFormError(t.formError);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function choosePlan(plan: PlanId) {
@@ -111,6 +112,9 @@ export default function App() {
                 </button>
               ))}
             </div>
+            <a className="btn btn-ghost" href="/creator">
+              {t.navPortfolio}
+            </a>
             <a className="btn btn-primary" href="#anslut">
               {t.navCta}
             </a>
@@ -545,8 +549,13 @@ export default function App() {
                         }
                       />
                     </div>
-                    <button className="btn btn-primary" type="submit">
-                      {t.submit}
+                    {formError ? <p className="form-error">{formError}</p> : null}
+                    <button
+                      className="btn btn-primary"
+                      type="submit"
+                      disabled={submitting}
+                    >
+                      {submitting ? t.submitting : t.submit}
                     </button>
                     <p className="form-note">{t.formNote}</p>
                   </form>

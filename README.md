@@ -1,22 +1,25 @@
 # UGC Studio
 
-Nordisk, coach-ledd plattform som matchar brands med UGC-creators — inspirerad av SideShift/Viral, byggd för Norden med världsomspännande synlighet.
+Nordisk, coach-ledd plattform som matchar brands med UGC-creators.
 
 ## Stack
 
-- Vite + React + TypeScript
-- Statisk waitlist (sparas i `localStorage` tills backend kopplas)
+- Next.js (App Router) + React + TypeScript
+- Postgres via Cursor Apps (`DATABASE_URL`) — lokalt PGlite i `.pglite/`
+- Creator-studio med profil, sociala länkar och video-portfolio
+- Waitlist/leads API för brands & creators
 
 ## Utveckling
 
 ```bash
 npm install
-npm run dev
+env -u DATABASE_URL npm run dev
 ```
+
+Öppna http://127.0.0.1:3000 och http://127.0.0.1:3000/creator
 
 ## Bygg
 
 ```bash
-npm run build
-npm run preview
+env -u DATABASE_URL npm run build
 ```
